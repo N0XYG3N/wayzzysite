@@ -1,0 +1,37 @@
+{
+  "entities": {
+    "Application": {
+      "title": "Rider Application",
+      "description": "An application submitted by a potential rider to join the WAYZZY crew.",
+      "type": "object",
+      "properties": {
+        "riderHandle": { "type": "string", "description": "Instagram handle" },
+        "experience": { "type": "string", "description": "Years or description of experience" },
+        "videoLink": { "type": "string", "format": "uri", "description": "Link to video reel" },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Timestamp of submission" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "accepted", "rejected"], "description": "Current status of the application" }
+      },
+      "required": ["riderHandle", "experience", "videoLink", "submittedAt", "status"]
+    },
+    "Admin": {
+      "title": "System Admin",
+      "description": "User with elevated privileges to view and manage applications.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Inbound rider applications."
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "List of authorized admin UIDs."
+    }
+  }
+}

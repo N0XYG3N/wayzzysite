@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Applications Collection
+    match /applications/{applicationId} {
+      
+      function isValidApplication(data) {
+        return data.riderHandle is string && data.riderHandle.size() <= 64 &&
+               data.experience is string && data.experience.size() <= 1000 &&
+               data.videoLink is string && data.videoLink.size() <= 500 &&
+               data.status in ['pending', 'reviewed', 'accepted', 'rejected'] &&
+               data.submittedAt is timestamp;
+      }
+
+      // Public can CREATE applications
+      allow create: if isValidId(applicationId) && 
+                      isValidApplication(incoming()) &&
+                      incoming().status == 'pending' &&
+                      incoming().submittedAt == request.time;
+
+      // Only admins can READ or LIST
+      allow read, list: if isAdmin();
+
+      // Only admins can UPDATE (e.g. change status)
+      allow update: if isAdmin() && 
+                      isValidApplication(incoming()) &&
+                      incoming().riderHandle == existing().riderHandle &&
+                      incoming().submittedAt == existing().submittedAt;
+      
+      allow delete: if isAdmin();
+    }
+
+    // 2. Admins Collection (Immutable by Client)
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only manageable via Console or Admin SDK
+    }
+  }
+}
