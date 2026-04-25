@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&family=Inter:ital,wght@0,900;1,900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-brand: "Inter", sans-serif;
+  
+  --color-brand-black: #0a0a0a;
+  --color-brand-purple: #7b00ff;
+  --color-brand-purple-glow: rgba(123, 0, 255, 0.4);
+}
+
+@layer base {
+  body {
+    @apply bg-brand-black text-white selection:bg-brand-purple selection:text-white overscroll-none;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 15px var(--color-brand-purple-glow);
+  }
+  .bg-glass {
+    @apply bg-brand-black/40 backdrop-blur-xl;
+  }
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1px #7b00ff;
+  }
+  .skew-btn {
+    @apply transform skew-x-[-12deg] transition-all duration-300;
+  }
+  .skew-btn > * {
+    @apply transform skew-x-[12deg];
+  }
+}
